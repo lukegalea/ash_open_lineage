@@ -158,4 +158,40 @@ defmodule AshOpenLineage.SpecConformanceTest do
              Map.put(facet, "actor_id", "must not exist")
            )
   end
+
+  test "the :mapping definition kind rides the snapshot facet and the shipped schema accepts it" do
+    facet_schema =
+      File.read!("priv/openlineage/facets/ash_open_lineage_snapshot_facet.json")
+      |> Jason.decode!()
+      |> Map.delete("$schema")
+      |> ExJsonSchema.Schema.resolve()
+
+    snapshot =
+      struct(AshOpenLineage.Snapshot,
+        purpose: :"planning.personal_week",
+        inputs: [],
+        definitions: [
+          struct(AshOpenLineage.Snapshot.Definition, kind: :mapping, key: "m", version: "1"),
+          struct(AshOpenLineage.Snapshot.Definition, kind: :dmn, key: "d", version: "1")
+        ],
+        digest: String.duplicate("ef", 32)
+      )
+
+    facet = AshOpenLineage.Event.snapshot_facet(snapshot)
+
+    assert "mapping" in facet["definition_kinds"]
+    assert ExJsonSchema.Validator.valid?(facet_schema, facet)
+
+    refute ExJsonSchema.Validator.valid?(
+             facet_schema,
+             Map.put(facet, "definition_kinds", ["not_a_kind"])
+           )
+
+    assert_raise ArgumentError, ~r/definition kind/, fn ->
+      AshOpenLineage.Event.snapshot_facet(%{
+        snapshot
+        | definitions: [struct(AshOpenLineage.Snapshot.Definition, kind: :mappings)]
+      })
+    end
+  end
 end

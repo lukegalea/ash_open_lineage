@@ -46,7 +46,7 @@ defmodule AshOpenLineage.Snapshot do
     @enforce_keys [:kind, :key, :version, :content_hash]
     defstruct [:kind, :key, :version, :content_hash]
 
-    @type kind :: :dmn | :bpmn | :mzn | :validator | atom()
+    @type kind :: :dmn | :bpmn | :mzn | :validator | :mapping | atom()
 
     @type t :: %__MODULE__{
             kind: kind(),
@@ -88,6 +88,80 @@ defmodule AshOpenLineage.Snapshot do
           payload_hash: String.t() | nil,
           digest: String.t() | nil
         }
+
+  @typedoc """
+  One pinned item that no longer matches. `kind` says whether it was an input or
+  a definition, `key` names it (`{definition_kind, key}` for a definition),
+  `reason` is `:changed` or `:missing`, and `pinned` and `current` are the
+  compared fingerprints (`nil` when missing).
+  """
+  @type drift :: %{
+          kind: :input | :definition,
+          key: String.t() | {atom(), String.t()},
+          reason: :changed | :missing,
+          pinned: map(),
+          current: map() | nil
+        }
+
+  @doc """
+  Compares a pinned snapshot with the same snapshot built from current state and
+  reports every pinned input and definition that no longer matches. An empty
+  list means the pin still holds.
+
+  Pure: it reads the two structs and nothing else. Inputs are compared by
+  `status`, source version number and `content_hash`; definitions, found by
+  `{kind, key}`, by `version` and `content_hash`. Anything pinned and absent from
+  `current` is `:missing`. Items only `current` has are not drift: the pin never
+  covered them. The report is ordered as the pinned snapshot lists them.
+  """
+  @spec recheck(t(), t()) :: [drift()]
+  def recheck(%__MODULE__{} = pinned, %__MODULE__{} = current) do
+    current_inputs = Map.new(List.wrap(current.inputs), &{&1.key, &1})
+    current_defs = Map.new(List.wrap(current.definitions), &{{&1.kind, &1.key}, &1})
+
+    input_drift =
+      for input <- List.wrap(pinned.inputs),
+          drift =
+            drift(:input, input.key, input_print(input), input_print(current_inputs[input.key])),
+          do: drift
+
+    definition_drift =
+      for definition <- List.wrap(pinned.definitions),
+          key = {definition.kind, definition.key},
+          drift =
+            drift(
+              :definition,
+              key,
+              definition_print(definition),
+              definition_print(current_defs[key])
+            ),
+          do: drift
+
+    input_drift ++ definition_drift
+  end
+
+  defp drift(_kind, _key, print, print), do: nil
+
+  defp drift(kind, key, pinned, nil),
+    do: %{kind: kind, key: key, reason: :missing, pinned: pinned, current: nil}
+
+  defp drift(kind, key, pinned, current),
+    do: %{kind: kind, key: key, reason: :changed, pinned: pinned, current: current}
+
+  defp input_print(nil), do: nil
+
+  defp input_print(%Input{} = input) do
+    %{
+      status: input.status,
+      version_number: input.source && input.source.version_number,
+      content_hash: input.content_hash
+    }
+  end
+
+  defp definition_print(nil), do: nil
+
+  defp definition_print(%Definition{} = definition),
+    do: %{version: definition.version, content_hash: definition.content_hash}
 
   @doc """
   Returns the snapshot with `digest` computed over the canonical encoding of
