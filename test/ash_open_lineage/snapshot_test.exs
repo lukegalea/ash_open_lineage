@@ -158,4 +158,95 @@ defmodule AshOpenLineage.SnapshotTest do
       assert digest_of(%{snap | definitions: [dmn, %{mzn | content_hash: "zz77"}]}) != base
     end
   end
+
+  describe "recheck/2" do
+    test "an identical snapshot has no drift" do
+      assert Snapshot.recheck(build_snapshot(), build_snapshot()) == []
+    end
+
+    test "list order and fields outside the pin are not drift" do
+      snap = build_snapshot()
+
+      current = %{
+        snap
+        | inputs: Enum.reverse(snap.inputs),
+          definitions: Enum.reverse(snap.definitions),
+          knowledge_cutoff: DateTime.add(snap.knowledge_cutoff, 3600)
+      }
+
+      assert Snapshot.recheck(snap, current) == []
+    end
+
+    test "a changed input hash, version or status is reported with both fingerprints" do
+      snap = build_snapshot()
+      [first, second] = snap.inputs
+
+      for changed <- [
+            %{first | content_hash: "zz99"},
+            %{first | source: %{first.source | version_number: 8}},
+            %{first | status: :invalid}
+          ] do
+        current = %{snap | inputs: [changed, second]}
+
+        assert [
+                 %{
+                   kind: :input,
+                   key: "task.alpha",
+                   reason: :changed,
+                   pinned: pinned,
+                   current: now
+                 }
+               ] =
+                 Snapshot.recheck(snap, current)
+
+        assert pinned == %{status: :value, version_number: 7, content_hash: "aa11"}
+        assert now != pinned
+      end
+    end
+
+    test "a changed definition version or hash is reported by kind and key" do
+      snap = build_snapshot()
+      [dmn, mzn] = snap.definitions
+
+      assert [%{kind: :definition, key: {:mzn, "personal_week"}, reason: :changed}] =
+               Snapshot.recheck(snap, %{snap | definitions: [dmn, %{mzn | version: "4"}]})
+
+      assert [%{kind: :definition, key: {:dmn, _}, reason: :changed}] =
+               Snapshot.recheck(snap, %{snap | definitions: [%{dmn | content_hash: "zz"}, mzn]})
+    end
+
+    test "a pinned item absent now is missing; an item only the current has is not drift" do
+      snap = build_snapshot()
+      [first, second] = snap.inputs
+      [dmn, mzn] = snap.definitions
+      extra = %{first | key: "task.new"}
+      extra_def = %{mzn | key: "other"}
+
+      current = %{snap | inputs: [second, extra], definitions: [mzn, extra_def]}
+
+      assert [
+               %{kind: :input, key: "task.alpha", reason: :missing, current: nil},
+               %{
+                 kind: :definition,
+                 key: {:dmn, "canonical.planning_requirements"},
+                 reason: :missing
+               }
+             ] = Snapshot.recheck(snap, current)
+
+      assert dmn.kind == :dmn
+    end
+
+    test "a snapshot with nothing pinned never drifts" do
+      empty = %{build_snapshot() | inputs: nil, definitions: nil}
+      assert Snapshot.recheck(empty, build_snapshot()) == []
+    end
+
+    test "a definition kind is part of its identity" do
+      snap = build_snapshot()
+      [dmn, mzn] = snap.definitions
+
+      assert [%{reason: :missing, key: {:dmn, _}}] =
+               Snapshot.recheck(snap, %{snap | definitions: [%{dmn | kind: :mapping}, mzn]})
+    end
+  end
 end

@@ -18,6 +18,12 @@
 
 ## Unreleased
 
+- **Added** `AshOpenLineage.Snapshot.recheck/2`: a pure comparison of a pinned
+  snapshot with the same snapshot built from current state, listing each pinned
+  input or definition that changed or went missing.
+- **Added** the `:mapping` definition kind to the closed kind list and to the
+  `ashOpenLineageSnapshot` facet schema (`definition_kinds` is now an enum).
+
 Requires Elixir 1.20 or later.
 
 ## 0.2.1 — Vocabulary reconciliation

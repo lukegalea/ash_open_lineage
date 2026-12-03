@@ -60,7 +60,7 @@ defmodule AshOpenLineage.Event do
       @default_purposes ++
         List.wrap(Application.get_env(:ash_open_lineage, :extra_snapshot_purposes, []))
 
-  @definition_kinds [:dmn, :bpmn, :mzn, :validator]
+  @definition_kinds [:dmn, :bpmn, :mzn, :validator, :mapping]
 
   @type event_type :: :start | :complete | :fail
 
