@@ -3,6 +3,10 @@
 
 # Changelog
 
+## Unreleased
+
+- Clear the `mix hex.audit` advisories: ash 3.39.1 (EEF-CVE-2026-126333, EEF-CVE-2026-135701, EEF-CVE-2026-137159, EEF-CVE-2026-140867), ash_sql 0.9.1 (EEF-CVE-2026-128360) and yaml_elixir 2.13.0 (EEF-CVE-2026-140436).
+
 ## 0.2.2 — Host-extensible snapshot purposes
 
 - **Changed** `AshOpenLineage.Event.snapshot_facet/2` purpose allow-listing to

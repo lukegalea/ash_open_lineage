@@ -38,7 +38,7 @@ defmodule AshOpenLineage.MixProject do
 
   defp deps do
     [
-      {:ash, "~> 3.0"},
+      {:ash, "~> 3.39"},
       {:spark, "~> 2.0"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.5"},
