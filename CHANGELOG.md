@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- Configuration is read through `ScopedEnv.get_env/3` ([scoped_env](https://github.com/lukegalea/scoped_env)), which is `Application.get_env/3` outside a test build. A host whose test build sets `config :scoped_env, process_overrides?: true` can change `:transport`, `:http_base_url`, `:correlation_provider`, `:parent_id_provider` or `:extra_snapshot_purposes` for one test with `ScopedEnv.Test.put_env(:ash_open_lineage, key, value)`, so that test can run async.
 - Clear the `mix hex.audit` advisories: ash 3.39.1 (EEF-CVE-2026-126333, EEF-CVE-2026-135701, EEF-CVE-2026-137159, EEF-CVE-2026-140867), ash_sql 0.9.1 (EEF-CVE-2026-128360) and yaml_elixir 2.13.0 (EEF-CVE-2026-140436).
 
 ## 0.2.2 — Host-extensible snapshot purposes
@@ -22,6 +23,7 @@
 
 ## Unreleased
 
+- Configuration is read through `ScopedEnv.get_env/3` ([scoped_env](https://github.com/lukegalea/scoped_env)), which is `Application.get_env/3` outside a test build. A host whose test build sets `config :scoped_env, process_overrides?: true` can change `:transport`, `:http_base_url`, `:correlation_provider`, `:parent_id_provider` or `:extra_snapshot_purposes` for one test with `ScopedEnv.Test.put_env(:ash_open_lineage, key, value)`, so that test can run async.
 - **Added** `AshOpenLineage.Snapshot.recheck/2`: a pure comparison of a pinned
   snapshot with the same snapshot built from current state, listing each pinned
   input or definition that changed or went missing.

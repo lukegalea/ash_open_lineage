@@ -5,7 +5,9 @@
 defmodule AshOpenLineage.PublicApiTest do
   @moduledoc "AshOpenLineage.emit/2 and AshOpenLineage.fail/3 for non-Ash jobs."
 
-  use ExUnit.Case, async: false
+  # async in one group: every test here starts the named `InMemory` transport, so they take
+  # turns with each other and run alongside everything else.
+  use ExUnit.Case, async: true, group: :in_memory_transport
 
   alias AshOpenLineage.Transport.InMemory
 
@@ -25,14 +27,8 @@ defmodule AshOpenLineage.PublicApiTest do
   }
 
   setup do
-    Application.put_env(:ash_open_lineage, :transport, InMemory)
+    ScopedEnv.Test.put_env(:ash_open_lineage, :transport, InMemory)
     start_supervised!(InMemory)
-
-    on_exit(fn ->
-      Application.delete_env(:ash_open_lineage, :transport)
-      Application.delete_env(:ash_open_lineage, :http_base_url)
-    end)
-
     :ok
   end
 
@@ -157,7 +153,7 @@ defmodule AshOpenLineage.PublicApiTest do
     end
 
     test "a send/1-only transport still works, and :meta is dropped" do
-      Application.put_env(:ash_open_lineage, :transport, AshOpenLineage.Test.Send1Transport)
+      ScopedEnv.Test.put_env(:ash_open_lineage, :transport, AshOpenLineage.Test.Send1Transport)
 
       assert :ok = AshOpenLineage.emit(@gmail_job, meta: @meta)
       assert :ok = AshOpenLineage.fail(@gmail_job, "boom", meta: @meta)
@@ -180,7 +176,7 @@ defmodule AshOpenLineage.PublicApiTest do
   end
 
   test "the Req transport reports a missing base url as an error, never a raise" do
-    Application.delete_env(:ash_open_lineage, :http_base_url)
+    ScopedEnv.Test.delete_env(:ash_open_lineage, :http_base_url)
 
     assert {:error, :http_base_url_not_configured} =
              AshOpenLineage.Transport.Req.send(%{"event" => true})

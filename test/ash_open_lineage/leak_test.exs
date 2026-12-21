@@ -16,7 +16,9 @@ defmodule AshOpenLineage.LeakTest do
   `send/2` tests here show it arrives there while the event stays clean.
   """
 
-  use ExUnit.Case, async: true
+  # async in one group: every test here starts the named `InMemory` transport, so they take
+  # turns with each other and run alongside everything else.
+  use ExUnit.Case, async: true, group: :in_memory_transport
 
   import AshOpenLineage.TestSupport.LeakCheck, only: [assert_clean!: 2]
 
@@ -169,12 +171,10 @@ defmodule AshOpenLineage.LeakTest do
     # env, read at call time — a deliberate host act (a config commit), never a
     # call-site option, and the allow-list boundary itself does not move.
     test "a purpose in extra_snapshot_purposes builds a facet" do
-      Application.put_env(:ash_open_lineage, :extra_snapshot_purposes, [
+      ScopedEnv.Test.put_env(:ash_open_lineage, :extra_snapshot_purposes, [
         :"planning.weekly_roster",
         :"planning.mobile_visits"
       ])
-
-      on_exit(fn -> Application.delete_env(:ash_open_lineage, :extra_snapshot_purposes) end)
 
       snapshot = %Snapshot{
         base_snapshot()
@@ -191,9 +191,9 @@ defmodule AshOpenLineage.LeakTest do
     end
 
     test "a purpose in neither the defaults nor the extension still raises" do
-      Application.put_env(:ash_open_lineage, :extra_snapshot_purposes, [:"planning.weekly_roster"])
-
-      on_exit(fn -> Application.delete_env(:ash_open_lineage, :extra_snapshot_purposes) end)
+      ScopedEnv.Test.put_env(:ash_open_lineage, :extra_snapshot_purposes, [
+        :"planning.weekly_roster"
+      ])
 
       snapshot = %Snapshot{
         base_snapshot()
@@ -211,19 +211,19 @@ defmodule AshOpenLineage.LeakTest do
     test "the extension is read at call time, not frozen at compile" do
       snapshot = fn -> %Snapshot{base_snapshot() | purpose: :"planning.weekly_roster"} end
 
-      refute Application.get_env(:ash_open_lineage, :extra_snapshot_purposes)
+      refute ScopedEnv.get_env(:ash_open_lineage, :extra_snapshot_purposes)
 
       assert_raise ArgumentError, ~r/invalid snapshot purpose/, fn ->
         Event.snapshot_facet(snapshot.())
       end
 
-      Application.put_env(:ash_open_lineage, :extra_snapshot_purposes, [:"planning.weekly_roster"])
-
-      on_exit(fn -> Application.delete_env(:ash_open_lineage, :extra_snapshot_purposes) end)
+      ScopedEnv.Test.put_env(:ash_open_lineage, :extra_snapshot_purposes, [
+        :"planning.weekly_roster"
+      ])
 
       assert Event.snapshot_facet(snapshot.())["purpose"] == "planning.weekly_roster"
 
-      Application.delete_env(:ash_open_lineage, :extra_snapshot_purposes)
+      ScopedEnv.Test.delete_env(:ash_open_lineage, :extra_snapshot_purposes)
 
       assert_raise ArgumentError, ~r/invalid snapshot purpose/, fn ->
         Event.snapshot_facet(snapshot.())

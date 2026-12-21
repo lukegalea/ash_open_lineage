@@ -181,12 +181,14 @@ defmodule AshOpenLineage do
 
   @doc """
   The transport for `emit/2`/`fail/3`: the `:transport` application env,
-  defaulting to `AshOpenLineage.Transport.Req`. Resources bypass this — their
+  defaulting to `AshOpenLineage.Transport.Req`. Like every setting here it is
+  read through `ScopedEnv.get_env/3`, so a test can override it for its own
+  process tree with `ScopedEnv.Test.put_env/3`. Resources bypass this — their
   transport comes from the `lineage` DSL section.
   """
   @spec transport() :: module()
   def transport do
-    Application.get_env(:ash_open_lineage, :transport, AshOpenLineage.Transport.Req)
+    ScopedEnv.get_env(:ash_open_lineage, :transport, AshOpenLineage.Transport.Req)
   end
 
   @doc """
@@ -195,7 +197,7 @@ defmodule AshOpenLineage do
   """
   @spec correlation_provider() :: module()
   def correlation_provider do
-    Application.get_env(
+    ScopedEnv.get_env(
       :ash_open_lineage,
       :correlation_provider,
       AshOpenLineage.CorrelationProvider.Default
@@ -209,7 +211,7 @@ defmodule AshOpenLineage do
   """
   @spec parent_id() :: String.t() | nil
   def parent_id do
-    case Application.get_env(:ash_open_lineage, :parent_id_provider) do
+    case ScopedEnv.get_env(:ash_open_lineage, :parent_id_provider) do
       nil -> nil
       provider -> provider.parent_id()
     end

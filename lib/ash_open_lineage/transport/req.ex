@@ -49,5 +49,5 @@ defmodule AshOpenLineage.Transport.Req do
     exception -> {:error, exception}
   end
 
-  defp base_url, do: Application.get_env(:ash_open_lineage, :http_base_url)
+  defp base_url, do: ScopedEnv.get_env(:ash_open_lineage, :http_base_url)
 end

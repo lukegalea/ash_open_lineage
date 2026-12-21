@@ -58,7 +58,7 @@ defmodule AshOpenLineage.Event do
   defp purposes,
     do:
       @default_purposes ++
-        List.wrap(Application.get_env(:ash_open_lineage, :extra_snapshot_purposes, []))
+        List.wrap(ScopedEnv.get_env(:ash_open_lineage, :extra_snapshot_purposes, []))
 
   @definition_kinds [:dmn, :bpmn, :mzn, :validator, :mapping]
 
