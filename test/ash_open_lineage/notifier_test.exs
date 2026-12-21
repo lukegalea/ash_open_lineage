@@ -12,7 +12,9 @@ defmodule AshOpenLineage.NotifierTest do
   the host's Ash version delivers.
   """
 
-  use ExUnit.Case, async: false
+  # async in one group: every test here starts the named `InMemory` transport, so they take
+  # turns with each other and run alongside everything else.
+  use ExUnit.Case, async: true, group: :in_memory_transport
 
   alias AshOpenLineage.Transport.InMemory
   alias AshOpenLineage.Test.{Correlation, ParentId, Selective, Thing}
@@ -21,12 +23,6 @@ defmodule AshOpenLineage.NotifierTest do
 
   setup do
     start_supervised!(InMemory)
-
-    on_exit(fn ->
-      Application.delete_env(:ash_open_lineage, :correlation_provider)
-      Application.delete_env(:ash_open_lineage, :parent_id_provider)
-    end)
-
     :ok
   end
 
@@ -91,8 +87,8 @@ defmodule AshOpenLineage.NotifierTest do
   end
 
   test "depth above zero adds the parent facet from the parent id provider" do
-    Application.put_env(:ash_open_lineage, :correlation_provider, Correlation)
-    Application.put_env(:ash_open_lineage, :parent_id_provider, ParentId)
+    ScopedEnv.Test.put_env(:ash_open_lineage, :correlation_provider, Correlation)
+    ScopedEnv.Test.put_env(:ash_open_lineage, :parent_id_provider, ParentId)
 
     Ash.create!(Ash.Changeset.for_create(Thing, :create, %{name: "widget"}))
 
@@ -102,7 +98,7 @@ defmodule AshOpenLineage.NotifierTest do
   end
 
   test "depth above zero with no parent id provider omits the parent facet rather than fabricating one" do
-    Application.put_env(:ash_open_lineage, :correlation_provider, Correlation)
+    ScopedEnv.Test.put_env(:ash_open_lineage, :correlation_provider, Correlation)
 
     Ash.create!(Ash.Changeset.for_create(Thing, :create, %{name: "widget"}))
 
@@ -128,7 +124,7 @@ defmodule AshOpenLineage.NotifierTest do
   end
 
   test "AshOpenLineage.run_id/3 is the runId the notifier emits" do
-    Application.put_env(:ash_open_lineage, :correlation_provider, Correlation)
+    ScopedEnv.Test.put_env(:ash_open_lineage, :correlation_provider, Correlation)
 
     Ash.create!(Ash.Changeset.for_create(Thing, :create, %{name: "widget"}))
 

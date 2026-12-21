@@ -42,6 +42,10 @@ defmodule AshOpenLineage.MixProject do
       {:spark, "~> 2.0"},
       {:jason, "~> 1.4"},
       {:req, "~> 0.5"},
+      # Every configuration read goes through `ScopedEnv.get_env/3`, which is
+      # `Application.get_env/3` unless the host's test build turns on per-test
+      # overrides. Not on Hex, so pinned to a tag.
+      {:scoped_env, github: "lukegalea/scoped_env", tag: "v0.1.0"},
       # Optional deliberately: the notifier derives datasets from the resource's
       # `postgres do table end` declaration when ash_postgres is present, and
       # emits no dataset when it is not. Consumed via Code.ensure_compiled?/1.
