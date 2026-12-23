@@ -19,7 +19,7 @@
     },
     {
       "package": "ash_platform",
-      "enables": "A `lineage:` option on the base resource turns events on for all its resources.",
+      "enables": "A `lineage:` option on the base resource names the transport for all its resources, when the base also lists the extension.",
       "evidence": "lib/ash_open_lineage/extension.ex"
     },
     {

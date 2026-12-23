@@ -92,7 +92,7 @@ end
 | With | You get | How it arrives | Where they join |
 |---|---|---|---|
 | `ash_postgres` | Datasets named from each resource's table. | optional dependency | [code](lib/ash_open_lineage/info.ex) |
-| `ash_platform` | A `lineage:` option on the base resource turns events on for all its resources. | joined by the host, or by the other package | [code](lib/ash_open_lineage/extension.ex) |
+| `ash_platform` | A `lineage:` option on the base resource names the transport for all its resources, when the base also lists the extension. | joined by the host, or by the other package | [code](lib/ash_open_lineage/extension.ex) |
 | `ash_discrete_business_events` | Start, complete and fail events around ingestion and mapping runs. | joined by the host, or by the other package | [code](lib/ash_open_lineage.ex) |
 | `ash_planning` | Pinned snapshots that can be rechecked before a proposal is applied. | joined by the host, or by the other package | [code](lib/ash_open_lineage/snapshot.ex) |
 | `ash_paper` | A content-hashed record of what produced a document. | joined by the host, or by the other package | [code](lib/ash_open_lineage/snapshot/canonical_json.ex) |
