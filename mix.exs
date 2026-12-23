@@ -61,7 +61,8 @@ defmodule AshOpenLineage.MixProject do
       maintainers: ["Luke Galea"],
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib priv .formatter.exs mix.exs README.md LICENSE usage-rules.md CHANGELOG.md docs)
+      files:
+        ~w(lib priv .formatter.exs mix.exs README.md LICENSE usage-rules.md CHANGELOG.md docs)
     ]
   end
 end
