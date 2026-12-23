@@ -1,0 +1,76 @@
+{
+  "status": {
+    "stage": "early",
+    "note": "0.x and git only."
+  },
+  "spectrum": {
+    "rung": "substrate",
+    "note": "It records which data moved where. It decides nothing."
+  },
+  "links": {
+    "domain_map": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/DOMAIN-MAP.md",
+    "spectrum": "https://github.com/lukegalea/ash_enterprise/blob/main/docs/manifesto/08-models-observe-declarations-decide.md#the-spectrum"
+  },
+  "works_with": [
+    {
+      "package": "ash_postgres",
+      "enables": "Datasets named from each resource's table.",
+      "evidence": "lib/ash_open_lineage/info.ex"
+    },
+    {
+      "package": "ash_platform",
+      "enables": "A `lineage:` option on the base resource turns events on for all its resources.",
+      "evidence": "lib/ash_open_lineage/extension.ex"
+    },
+    {
+      "package": "ash_discrete_business_events",
+      "enables": "Start, complete and fail events around ingestion and mapping runs.",
+      "evidence": "lib/ash_open_lineage.ex"
+    },
+    {
+      "package": "ash_planning",
+      "enables": "Pinned snapshots that can be rechecked before a proposal is applied.",
+      "evidence": "lib/ash_open_lineage/snapshot.ex"
+    },
+    {
+      "package": "ash_paper",
+      "enables": "A content-hashed record of what produced a document.",
+      "evidence": "lib/ash_open_lineage/snapshot/canonical_json.ex"
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "`lineage do … end`",
+      "kind": "DSL on a resource: transport, namespace, producer, emit_on",
+      "evidence": "lib/ash_open_lineage/dsl.ex"
+    },
+    {
+      "name": "`AshOpenLineage.emit/2`, `fail/3`, `run_id/3`",
+      "kind": "API for jobs outside resource actions",
+      "evidence": "lib/ash_open_lineage.ex"
+    },
+    {
+      "name": "`AshOpenLineage.Transport`",
+      "kind": "behaviour, with HTTP and in-memory transports",
+      "evidence": "lib/ash_open_lineage/transport.ex"
+    },
+    {
+      "name": "`AshOpenLineage.CorrelationProvider`",
+      "kind": "behaviour the host implements for run ids",
+      "evidence": "lib/ash_open_lineage/correlation_provider.ex"
+    },
+    {
+      "name": "`AshOpenLineage.Snapshot`",
+      "kind": "value type: pinned inputs and definitions",
+      "evidence": "lib/ash_open_lineage/snapshot.ex"
+    }
+  ],
+  "example": "test/ash_open_lineage/notifier_test.exs",
+  "limits": [
+    "Resource actions emit `COMPLETE` only. Reads emit nothing, and you send `START` and `FAIL` yourself.",
+    "Without your own correlation provider, run ids are fresh UUIDs that join to nothing.",
+    "The reason passed to `fail/3` is copied into the event, so keep data and identities out of it.",
+    "When a resource action's event cannot be sent, the failure is logged. The event is not retried or stored.",
+    "It does not run a lineage catalogue. You supply the endpoint."
+  ]
+}
