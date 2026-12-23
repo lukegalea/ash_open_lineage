@@ -15,12 +15,10 @@ defmodule AshOpenLineage.MixProject do
       elixir: "~> 1.20",
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
-      description: """
-      Emits OpenLineage spec 2-0-2 RunEvents from Ash: a Spark extension +
-      Ash.Notifier that emits a COMPLETE event for each successful create, update or destroy,
-      and a small public API for non-Ash jobs. Facets carry structural names only — never actor, tenant or
-      data values.
-      """,
+      description:
+        "Send OpenLineage 2-0-2 run events from Ash create, update and destroy actions and from " <>
+          "other jobs. Events from resource actions name jobs, resources and tables, never actors, " <>
+          "tenants or data values.",
       source_url: @source_url,
       deps: deps(),
       package: package()
@@ -63,7 +61,8 @@ defmodule AshOpenLineage.MixProject do
       maintainers: ["Luke Galea"],
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
-      files: ~w(lib priv .formatter.exs mix.exs README.md LICENSE usage-rules.md CHANGELOG.md)
+      files:
+        ~w(lib priv .formatter.exs mix.exs README.md LICENSE usage-rules.md CHANGELOG.md docs)
     ]
   end
 end
