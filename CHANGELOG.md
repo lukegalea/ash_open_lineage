@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Lock ash 3.43.2 and mint 1.12.2 for this repository's own builds, past their published advisories. The
+  requirements in `mix.exs` are unchanged: a host takes the fixes in its own lock.
 - Configuration is read through `ScopedEnv.get_env/3` ([scoped_env](https://github.com/lukegalea/scoped_env)), which is `Application.get_env/3` outside a test build. A host whose test build sets `config :scoped_env, process_overrides?: true` can change `:transport`, `:http_base_url`, `:correlation_provider`, `:parent_id_provider` or `:extra_snapshot_purposes` for one test with `ScopedEnv.Test.put_env(:ash_open_lineage, key, value)`, so that test can run async.
 - Clear the `mix hex.audit` advisories: ash 3.39.1 (EEF-CVE-2026-126333, EEF-CVE-2026-135701, EEF-CVE-2026-137159, EEF-CVE-2026-140867), ash_sql 0.9.1 (EEF-CVE-2026-128360) and yaml_elixir 2.13.0 (EEF-CVE-2026-140436).
 
