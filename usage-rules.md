@@ -50,6 +50,9 @@ next to the README when feeding an agent or LLM.
   `%{tenant: tenant_or_nil, resource: resource, action: action_name}`;
   `emit/2`/`fail/3` pass their `:meta` option (a map, default `%{}`).
   Transports with only `send/1` keep working and never see `meta`.
+- **Test with the transport that ships.** Start
+  `AshOpenLineage.Transport.InMemory` and name it as the transport; `events/0`
+  returns what was emitted, `entries/0` each event with its `meta`.
 
 ## NEVER
 
